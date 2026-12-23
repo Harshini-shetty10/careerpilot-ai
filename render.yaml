@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: careerpilot-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: careerpilot
+      - key: ENABLE_SEMANTIC_MODEL
+        value: "false"
+      - key: ENABLE_SPACY
+        value: "false"
+      - key: LLM_API_KEY
+        value: ""
