@@ -9,6 +9,7 @@ from app.core.database import resumes_collection
 from app.core.config import settings
 from app.services.text_extraction import extract_text
 from app.services.resume_parser import parse_resume
+from app.services.career_advisor import resume_profile
 from app.models.resume import ResumeOut, ParsedResume
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
@@ -89,3 +90,11 @@ async def get_resume(resume_id: str, current_user: dict = Depends(get_current_us
         parsed_data=ParsedResume(**doc["parsed_data"]),
         uploaded_at=doc["uploaded_at"],
     )
+
+
+@router.get("/{resume_id}/profile")
+async def get_profile(resume_id: str, current_user: dict = Depends(get_current_user)):
+    doc = await resumes_collection.find_one({"_id": object_id(resume_id), "user_id": current_user["_id"]})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    return await run_in_threadpool(resume_profile, doc["parsed_data"]["raw_text"])

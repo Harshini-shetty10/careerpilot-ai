@@ -7,15 +7,19 @@ Resume-to-job matching and placement preparation for students, built with React,
 - PDF/DOCX resume extraction, skills taxonomy and structured parsing.
 - Paste or upload a job description; get matched and missing skills, priority gaps and actionable suggestions.
 - Explainable ATS-style match score and dashboard history.
+- Profile your resume immediately on upload, including recognized sections, skill mentions and ranked entry-level career role suggestions.
+- Compare selected JD terms, get actionable evidence-based improvement advice, and customize an editable resume draft using existing content only.
+- Recheck the original and edited draft against the same JD and export an ATS-friendly single-column Word document.
+- Reopen previous reports from the dashboard.
 - Interview practice with model answers and follow-ups. Groq provides AI-generated questions if configured; tailored practice templates work without an API key.
 - Single Render web service for the frontend and API.
 
-The match score is an indicative comparison, **not a real employer ATS score or hiring prediction**. By default the lightweight deployment uses skill, TF-IDF keyword and education scores (35:20:15 relative weights, normalized for available components). An optional local NLP configuration enables the original MiniLM semantic score (30% weight) and spaCy name extraction. If no role skills are recognized, the skill component is excluded rather than assigning a misleading perfect score.
+The match score is an indicative comparison, **not a real employer ATS score or hiring prediction**. By default the lightweight deployment uses skill, TF-IDF keyword and education scores (35:20:15 relative weights, normalized for available components). An optional local NLP configuration enables the original MiniLM semantic score (30% weight) and spaCy name extraction. If no role skills or explicit degree requirements are recognized, those components are excluded rather than assigning a misleading perfect score.
 
 ## Architecture
 React SPA -> same-origin REST API (/api/v1) -> FastAPI -> MongoDB Atlas.
 Optional Groq receives skill names and target company only, not raw resume text.
-Extracted resume text is stored in the database under the user's account; upload sample documents without sensitive information for demonstrations.
+The tailored draft and role recommendations use deterministic text processing and curated skill profiles (not live job listings or an AI-generated rewrite). The resume draft keeps original evidence, highlights matching skills, and orders sections by relevance. Users can review, edit, recheck, and export it. Edited drafts are not persisted; download them before leaving the page. Extracted resume text is stored in the database under the user's account; upload sample documents without sensitive information for demonstrations.
 
 ## Deploy to Render (one URL)
 1. Put all source folders and root files from this project into your existing GitHub repository. Read the Git instructions below.
@@ -67,6 +71,7 @@ The included smoke test uses a MongoDB-compatible test double; it does not conta
 - Visit /health and confirm database connected.
 - Register a new demo account and sign in.
 - Upload a text-based sample PDF/DOCX, enter a relevant job description, run the analysis.
+- Review roles and JD keywords, edit or recheck the tailored draft, and download the Word document.
 - Generate interview questions and verify source label.
 - Return to Dashboard and check the analysis and interview counters.
 - Sign out, sign back in, verify history persists.

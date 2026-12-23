@@ -36,7 +36,7 @@ SKILLS_TAXONOMY = {
     "data structures", "algorithms", "oop", "dbms", "operating systems",
     "computer networks", "system design",
     # Soft / general
-    "communication", "leadership", "problem solving", "teamwork",
+    "excel", "software testing", "manual testing", "selenium", "playwright", "cypress", "postman", "communication", "leadership", "problem solving", "teamwork",
     "agile", "scrum", "project management",
 }
 
@@ -48,6 +48,9 @@ def normalize(text: str) -> str:
 def extract_skills_from_text(text: str) -> list[str]:
     """Simple, fast keyword-based skill extraction against the taxonomy."""
     normalized_text = normalize(text)
+    aliases = {r"\breact(?:\.js|js)\b":"react", r"\bnode(?:\.js|js)\b":"node.js", r"\bexpress(?:\.js|js)\b":"express.js", r"\brest(?:ful)?\s+apis?\b":"rest api", r"\b(?:natural language processing|nlp)\b":"nlp", r"\b(?:sklearn|scikit.learn)\b":"scikit-learn", r"\bgen[ -]?ai\b":"generative ai", r"\b(?:large language models?|llms?)\b":"llm"}
+    for pattern, canonical in aliases.items():
+        normalized_text = re.sub(pattern, canonical, normalized_text)
     found = set()
     for skill in SKILLS_TAXONOMY:
         if re.search(r"(?<![\w+#])" + re.escape(skill) + r"(?![\w+#])", normalized_text):

@@ -7,9 +7,11 @@ import api from "../services/api";
 
 export default function Dashboard() {
   const [summary, setSummary] = useState(null);
+  const [history, setHistory] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    api.get("/analysis/history").then(res=>setHistory(res.data)).catch(()=>setError("Could not load previous analyses."));
     api
       .get("/dashboard/summary")
       .then((res) => setSummary(res.data))
@@ -61,7 +63,11 @@ export default function Dashboard() {
           <StatCard label="Interview sessions" value={summary?.interview_session_count ?? "—"} />
         </div>
 
-        <div className="flex gap-4">
+        <div className="bg-panel border border-line rounded-xl p-6 mb-6">
+          <h2 className="font-semibold mb-4">Previous analyses</h2>
+          {history.length ? history.slice(0,10).map(item=><Link key={item.id} to={`/analyze?analysis=${item.id}`} className="flex flex-wrap gap-3 justify-between items-center p-3 border-b border-line hover:bg-hull"><span>{item.job_title || "Resume match analysis"} <small className="text-mist block">{new Date(item.created_at).toLocaleString()}</small></span><span className="text-amber">{item.overall_score}% · View report</span></Link>) : <p className="text-mist text-sm">Run an analysis to review your results later.</p>}
+        </div>
+        <div className="flex flex-wrap gap-4">
           <Link
             to="/analyze"
             className="bg-amber text-hull font-medium px-5 py-2.5 rounded-md hover:bg-amber/90 transition-colors"

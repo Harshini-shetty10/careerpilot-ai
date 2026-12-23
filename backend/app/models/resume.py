@@ -46,13 +46,14 @@ class ATSAnalysisRequest(BaseModel):
 
 class ATSAnalysisResult(BaseModel):
     id: str
+    job_title: str | None = None
     resume_id: str
     job_description_id: str
     overall_score: float
     skill_match_score: float | None
     keyword_match_score: float
     semantic_similarity_score: float | None
-    education_match_score: float
+    education_match_score: float | None
     matched_skills: list[str]
     missing_skills: list[str]
     priority_skills: list[str]

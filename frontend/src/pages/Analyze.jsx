@@ -1,15 +1,20 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import ScoreGauge from "../components/ScoreGauge";
 import api from "../services/api";
+import CareerAdvice, { ResumeProfile } from "../components/CareerAdvice";
 
 const STAGES = ["upload", "jd", "results"];
 
 export default function Analyze() {
-  const [stage, setStage] = useState("upload");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const previousId=searchParams.get("analysis");
+  const [stage, setStage] = useState(previousId ? "results" : "upload");
   const [resumeFile, setResumeFile] = useState(null);
   const [resumeId, setResumeId] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [profileError, setProfileError] = useState("");
   const [jdText, setJdText] = useState("");
   const [jdFile, setJdFile] = useState(null);
   const [jdTitle, setJdTitle] = useState("");
@@ -17,6 +22,13 @@ export default function Analyze() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(()=>{
+    if(!previousId)return;
+    let active=true; setLoading(true); setError("");
+    api.get(`/analysis/${previousId}`).then(r=>{if(active){setResult(r.data);setStage("results")}}).catch(()=>{if(active){setError("Could not open this analysis.");setStage("upload")}}).finally(()=>{if(active)setLoading(false)});
+    return ()=>{active=false};
+  },[previousId]);
 
   const handleResumeUpload = async () => {
     if (!resumeFile) return;
@@ -30,6 +42,8 @@ export default function Analyze() {
       });
       setResumeId(data.id);
       setStage("jd");
+      setProfileError("");
+      try { const p = await api.get(`/resumes/${data.id}/profile`); setProfile(p.data); } catch { setProfileError("Could not load career profile. You can still run a job-specific analysis."); }
     } catch (err) {
       setError((typeof err.response?.data?.detail === "string" ? err.response.data.detail : Array.isArray(err.response?.data?.detail) ? err.response.data.detail.map(i => i.msg).join("; ") : "") || "Could not parse resume.");
     } finally {
@@ -115,7 +129,7 @@ export default function Analyze() {
           </div>
         )}
 
-        {stage === "jd" && (
+        {stage === "jd" && (<>
           <div className="bg-panel border border-line rounded-xl p-8">
             <h2 className="font-display font-semibold mb-4">Add the job description</h2>
             <label className="block text-xs text-mist mb-2">Job title (optional)</label><input value={jdTitle} onChange={e => setJdTitle(e.target.value)} maxLength={100} placeholder="e.g. Software Engineer" className="w-full bg-hull border border-line rounded-md px-3 py-2 mb-4" />
@@ -134,12 +148,14 @@ export default function Analyze() {
               disabled={(!jdText.trim() && !jdFile) || loading}
               className="mt-6 w-full bg-amber text-hull font-medium py-2.5 rounded-md hover:bg-amber/90 transition-colors disabled:opacity-50"
             >
-              {loading ? "Running analysis…" : "Run ATS analysis"}
+              {loading ? "Running analysis…" : "Run ATS analysis & tailor resume"}
             </button>
           </div>
-        )}
+          <div className="mt-6">{profileError && <p className="text-sm text-danger mb-4">{profileError}</p>}<ResumeProfile profile={profile}/></div>
+        </>)}
 
-        {stage === "results" && result && <><ResultsView result={result} /><div className="flex flex-wrap gap-3 mt-6"><Link to="/interview" className="bg-amber text-hull rounded-md px-4 py-2">Practice interview questions</Link><button onClick={() => {setStage("upload"); setResumeFile(null); setJdFile(null); setJdText(""); setResult(null); setError("");}} className="border border-line rounded-md px-4 py-2">New analysis</button></div></>}
+        {stage === "results" && !result && loading && <p className="text-mist">Opening saved analysis…</p>}
+        {stage === "results" && result && <><ResultsView result={result} /><div className="mt-6"><CareerAdvice analysisId={result.id}/></div><div className="flex flex-wrap gap-3 mt-6"><Link to="/interview" className="bg-amber text-hull rounded-md px-4 py-2">Practice interview questions</Link><button onClick={() => {setSearchParams({}); setStage("upload"); setResumeFile(null); setProfile(null); setProfileError(""); setJdFile(null); setJdText(""); setResult(null); setError("");}} className="border border-line rounded-md px-4 py-2">New analysis</button></div></>}
       </main>
     </div>
   );
@@ -169,7 +185,7 @@ function ResultsView({ result }) {
           </div>
         </div>
         <div className="bg-panel border border-line rounded-xl p-6">
-          <h3 className="font-mono text-xs text-danger uppercase tracking-widest mb-3">Missing skills</h3>
+          <h3 className="font-mono text-xs text-danger uppercase tracking-widest mb-3">Skills not detected</h3>
           <div className="flex flex-wrap gap-2">
             {result.missing_skills.length ? result.missing_skills.map((s) => (
               <span key={s} className="text-xs bg-danger/10 text-danger border border-danger/30 rounded-full px-2.5 py-1">{s}</span>

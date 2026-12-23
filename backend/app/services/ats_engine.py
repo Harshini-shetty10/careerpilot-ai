@@ -72,13 +72,13 @@ def _skill_match(resume_skills: list[str], jd_skills: list[str]) -> dict:
     }
 
 
-def _education_match_score(resume_text: str, jd_text: str) -> float:
+def _education_match_score(resume_text: str, jd_text: str) -> float | None:
     resume_lower = resume_text.lower()
     jd_lower = jd_text.lower()
 
     jd_requires_degree = any(kw in jd_lower for kw in DEGREE_KEYWORDS)
     if not jd_requires_degree:
-        return 100.0  # JD doesn't specify — don't penalize
+        return None  # No explicit degree requirement: omit component.
 
     resume_has_degree = any(kw in resume_lower for kw in DEGREE_KEYWORDS)
     return 100.0 if resume_has_degree else 40.0
@@ -118,7 +118,7 @@ def _generate_weaknesses_and_suggestions(
 
 def analyze_resume_against_jd(resume_data: dict, jd_text: str) -> dict:
     resume_text = resume_data.get("raw_text", "")
-    resume_skills = resume_data.get("skills", [])
+    resume_skills = extract_skills_from_text(resume_text)
     jd_skills = extract_skills_from_text(jd_text)
 
     skill_result = _skill_match(resume_skills, jd_skills)

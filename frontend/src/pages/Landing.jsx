@@ -12,6 +12,14 @@ const FEATURES = [
     desc: "See exactly which skills the job description wants that your resume doesn't show — ranked by priority.",
   },
   {
+    title: "Tailored Resume Studio",
+    desc: "See job-specific keyword suggestions, edit a tailored resume draft, recheck its score, and download it as a Word file.",
+  },
+  {
+    title: "Career Role Recommendations",
+    desc: "Discover which entry-level roles align with the skills already mentioned in your resume.",
+  },
+  {
     title: "Interview Question Generator",
     desc: "Technical, HR, and company-specific questions generated from your actual skill gaps, with model answers.",
   },
