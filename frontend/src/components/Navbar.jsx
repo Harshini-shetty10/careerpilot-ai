@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import Brand from "./Brand";
 import { useAuth } from "../context/AuthContext";
 
 const LINKS = [
@@ -13,13 +14,10 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   return (
-    <header className="border-b border-line bg-panel/80 backdrop-blur sticky top-0 z-40">
+    <header className="cp-app-nav sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
-        <Link to="/dashboard" className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-amber shadow-[0_0_8px_2px_rgba(255,176,32,0.6)]" />
-          <span className="font-display font-semibold text-fog tracking-tight">CareerPilot AI</span>
-        </Link>
-        <nav className="flex flex-wrap items-center gap-1 order-last w-full md:order-none md:w-auto">
+        <Brand to="/dashboard"/>
+        <nav className="cp-app-links flex flex-wrap items-center gap-1 order-last w-full md:order-none md:w-auto">
           {LINKS.map((link) => (
             <Link
               key={link.to}

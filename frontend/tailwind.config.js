@@ -5,25 +5,25 @@ export default {
     extend: {
       colors: {
         // Mission-control palette
-        hull: "#0B0E14",       // near-black background, cockpit hull
-        panel: "#12161F",      // instrument panel surface
-        panelLight: "#1A1F2C", // raised panel / card surface
-        line: "#262C3A",       // hairline dividers, grid lines
-        amber: "#FFB020",      // primary instrument accent (HUD amber)
-        amberDim: "#8A5E1E",
-        cyan: "#4FD1D9",       // secondary data accent
-        good: "#4ADE80",
-        warn: "#FBBF24",
-        danger: "#F87171",
-        mist: "#8B94A8",       // secondary text
-        fog: "#C7CDDB",        // primary body text on dark
+        hull: "#0B0A15",       // near-black background, cockpit hull
+        panel: "#171525",      // instrument panel surface
+        panelLight: "#211E34", // raised panel / card surface
+        line: "#38324B",       // hairline dividers, grid lines
+        amber: "#C8FA84",      // primary instrument accent (HUD amber)
+        amberDim: "#B8A8FF",
+        cyan: "#B8A8FF",       // secondary data accent
+        good: "#C8FA84",
+        warn: "#F8C992",
+        danger: "#FF9BA4",
+        mist: "#A9A5BF",       // secondary text
+        fog: "#F0EEF8",        // primary body text on dark
       },
       fontFamily: {
-        display: ["Space Grotesk", "sans-serif"],
+        display: ["Space Grotesk Variable", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
       backgroundImage: {
-        "grid-fade": "linear-gradient(180deg, rgba(255,176,32,0.06) 0%, rgba(255,176,32,0) 100%)",
+        "grid-fade": "linear-gradient(180deg, rgba(200,250,132,0.06) 0%, rgba(200,250,132,0) 100%)",
       },
     },
   },

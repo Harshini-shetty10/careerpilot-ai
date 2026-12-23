@@ -5,7 +5,7 @@ const panel = "bg-panel border border-line rounded-xl p-6";
 const button = "bg-amber text-hull font-medium px-4 py-2.5 rounded-md hover:bg-amber/90 disabled:opacity-50";
 const secondary = "border border-line px-4 py-2.5 rounded-md hover:border-amber/60 disabled:opacity-50";
 function Chips({ items, tone = "neutral" }) {
-  return <div className="flex flex-wrap gap-2">{items.map(s => <span key={s} className={`text-xs rounded-full px-2.5 py-1 border ${tone === "good" ? "text-good bg-good/10 border-good/30" : tone === "warn" ? "text-amber bg-amber/10 border-amber/30" : "text-mist bg-hull border-line"}`}>{s}</span>)}</div>;
+  return <div className="flex flex-wrap gap-2">{items.map(s => <span key={s} className={`text-xs rounded-full px-2.5 py-1 border ${tone === "good" ? "text-good bg-good/10 border-good/30" : tone === "warn" ? "text-warn bg-warn/10 border-warn/30" : "text-mist bg-hull border-line"}`}>{s}</span>)}</div>;
 }
 
 export function ResumeProfile({ profile }) {
@@ -18,7 +18,7 @@ export function ResumeProfile({ profile }) {
       <Chips items={profile.skills}/>
       {profile.sections.length > 0 && <p className="mt-4 text-xs text-mist">Recognized sections: {profile.sections.join(", ")}</p>}
     </section>
-    <section className={panel}>
+    <section id="career-roles" className={panel+" scroll-mt-32"}>
       <h2 className="font-display text-lg font-semibold">Recommended job roles</h2>
       <p className="text-sm text-mist mt-2 mb-4">Ranked by skills mentioned in your resume against curated entry-level role profiles. These are career suggestions, not current job vacancies or hiring predictions.</p>
       <div className="grid sm:grid-cols-2 gap-3">
@@ -55,27 +55,27 @@ export default function CareerAdvice({ analysisId }) {
   if(!data)return <section className={panel}>{busy==="loading" ? <p className="text-mist text-sm">Preparing your personalized resume suggestions…</p> : <><p className="text-danger text-sm">{error}</p><button className={secondary} onClick={()=>setRetry(x=>x+1)}>Retry</button></>}</section>;
   const found=data.keywords.filter(k=>k.found), absent=data.keywords.filter(k=>!k.found);
   return <div className="space-y-6">
-    <section className={panel}>
+    <section id="keyword-review" className={panel+" scroll-mt-32"}>
       <h2 className="font-display text-lg font-semibold">JD keyword review</h2>
       <p className="mt-2 text-sm text-mist">Target: {data.target_title}. These skill names and selected job-description terms are a review checklist, not a list of mandatory requirements.</p>
       <div className="grid sm:grid-cols-2 gap-5 mt-5">
         <div><h3 className="text-sm text-good mb-3">Present in resume · {found.length}</h3><Chips items={found.map(k=>k.term)} tone="good"/>{!found.length&&<p className="text-sm text-mist">No terms found.</p>}</div>
-        <div><h3 className="text-sm text-amber mb-3">Not detected · {absent.length}</h3><Chips items={absent.map(k=>k.term)} tone="warn"/>{!absent.length&&<p className="text-sm text-mist">No gaps in the selected terms.</p>}</div>
+        <div><h3 className="text-sm text-warn mb-3">Not detected · {absent.length}</h3><Chips items={absent.map(k=>k.term)} tone="warn"/>{!absent.length&&<p className="text-sm text-mist">No gaps in the selected terms.</p>}</div>
       </div>
     </section>
     <section className={panel}>
       <h2 className="font-display text-lg font-semibold">What to change for this job</h2>
       <p className="text-sm text-mist mt-2 mb-5">Use these specific recommendations to highlight genuine experience. Missing keywords are not automatically added.</p>
-      <div className="space-y-3">
+      <div className="grid md:grid-cols-2 gap-3">
         {data.actions.map((action,i)=><article key={i} className="border border-line rounded-lg bg-hull p-4">
-          <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{action.term}</h3><span className={`text-xs ${action.evidence?"text-good":"text-amber"}`}>{action.kind}</span></div>
+          <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{action.term}</h3><span className={`text-xs ${action.evidence?"text-good":"text-warn"}`}>{action.kind}</span></div>
           <p className="text-sm text-mist mt-2">{action.advice}</p>
           {action.evidence&&<p className="text-xs mt-3 border-l-2 border-good/50 pl-3 text-fog break-words">Resume evidence: “{action.evidence}”</p>}
         </article>)}
         {!data.actions.length&&<p className="text-sm text-mist">No specific changes were identified. Review the job requirements manually.</p>}
       </div>
     </section>
-    <section className={panel}>
+    <section id="resume-studio" className={panel+" scroll-mt-32"}>
       <h2 className="font-display text-lg font-semibold">Your tailored resume draft</h2>
       <p className="mt-2 text-sm text-mist">CareerPilot reorganized your source content and highlighted matching skills without inventing qualifications. Review and edit the draft before downloading; the original uploaded file is unchanged.</p>
       <div className="flex flex-wrap gap-2 mt-4">

@@ -1,166 +1,73 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import Brand from "../components/Brand";
 import ScoreGauge from "../components/ScoreGauge";
 
-const FEATURES = [
-  {
-    title: "ATS Matching Engine",
-    desc: "Keyword overlap, skill matching, and optional semantic similarity combined into one explainable score — not a black box percentage.",
-  },
-  {
-    title: "Skill Gap Radar",
-    desc: "See exactly which skills the job description wants that your resume doesn't show — ranked by priority.",
-  },
-  {
-    title: "Tailored Resume Studio",
-    desc: "See job-specific keyword suggestions, edit a tailored resume draft, recheck its score, and download it as a Word file.",
-  },
-  {
-    title: "Career Role Recommendations",
-    desc: "Discover which entry-level roles align with the skills already mentioned in your resume.",
-  },
-  {
-    title: "Interview Question Generator",
-    desc: "Technical, HR, and company-specific questions generated from your actual skill gaps, with model answers.",
-  },
-  {
-    title: "Placement Dashboard",
-    desc: "Track every analysis over time and watch your readiness score climb before the interviews start.",
-  },
+const features = [
+  {mark:"↗",title:"Find your fit",desc:"See the jobs your skills align with, even before you have a job description.",theme:"violet"},
+  {mark:"◎",title:"Understand your ATS score",desc:"Compare your resume with the role using an explainable skill and keyword breakdown.",theme:"lime"},
+  {mark:"✦",title:"Tailor your resume",desc:"Highlight existing experience, review missing keywords, and export your edited resume as a Word document.",theme:"violet"},
+  {mark:"◈",title:"Practice the interview",desc:"Get role-focused practice questions, answers and follow-ups based on your skill gaps.",theme:"lime"},
 ];
 
-const STEPS = [
-  { step: "01", title: "Upload your resume", desc: "PDF or DOCX — parsed in seconds." },
-  { step: "02", title: "Paste the job description", desc: "Compare it against a target job." },
-  { step: "03", title: "Get your instrument readout", desc: "Full score breakdown, gaps, and fixes." },
-];
-
-export default function Landing() {
-  return (
-    <div className="min-h-screen bg-hull">
-      {/* Nav */}
-      <header className="border-b border-line">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber shadow-[0_0_8px_2px_rgba(255,176,32,0.6)]" />
-            <span className="font-display font-semibold tracking-tight">CareerPilot AI</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link to="/login" className="text-sm text-mist hover:text-fog transition-colors px-3 py-2">
-              Sign in
-            </Link>
-            <Link
-              to="/register"
-              className="text-sm bg-amber text-hull font-medium px-4 py-2 rounded-md hover:bg-amber/90 transition-colors"
-            >
-              Get started
-            </Link>
-          </div>
+function HeroScene(){
+  const scene=useRef(null);
+  const reduced=useReducedMotion();
+  function tilt(e){
+    if(reduced||!scene.current||e.pointerType==="touch")return;
+    const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width-.5,y=(e.clientY-rect.top)/rect.height-.5;
+    scene.current.style.setProperty("--rx",`${-y*10}deg`);scene.current.style.setProperty("--ry",`${x*12}deg`);
+  }
+  function reset(){scene.current?.style.setProperty("--rx","0deg");scene.current?.style.setProperty("--ry","0deg")}
+  return <div className="cp-scene" onPointerMove={tilt} onPointerLeave={reset}>
+    <div className="cp-scene-content" ref={scene}>
+      <div className="cp-orbit cp-orbit-one"/><div className="cp-orbit cp-orbit-two"/><div className="cp-orbit cp-orbit-three"/>
+      <div className="cp-sphere" aria-hidden="true"><div className="cp-sphere-shine"/></div>
+      <div className="cp-scene-satellite cp-satellite-one" aria-hidden="true">✦</div>
+      <div className="cp-scene-satellite cp-satellite-two" aria-hidden="true"><span className="cp-arrow-icon"/></div>
+      <div className="cp-scene-report">
+        <div className="cp-report-head"><div><small>Sample analysis</small><h3>Software Engineer</h3></div><span className="cp-preview-dot"/></div>
+        <div className="cp-report-body">
+          <ScoreGauge score={82} label="Match score" size={152}/>
+          <div className="cp-report-metrics"><small>SKILL MATCH</small><b>88%</b><div><i style={{width:"88%"}}/></div><small>KEYWORD MATCH</small><b>74%</b><div><i style={{width:"74%"}}/></div></div>
         </div>
-      </header>
-
-      {/* Hero */}
-      <section className="max-w-6xl mx-auto px-6 pt-20 pb-16 grid md:grid-cols-2 gap-12 items-center">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="inline-flex items-center gap-2 text-xs font-mono text-cyan border border-cyan/30 bg-cyan/5 rounded-full px-3 py-1 mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan" />
-            BUILT FOR PLACEMENT SEASON
-          </div>
-          <h1 className="font-display text-4xl md:text-5xl font-semibold leading-tight text-fog">
-            Understand your resume's fit
-            <span className="text-amber"> for your next role.</span>
-          </h1>
-          <p className="mt-5 text-mist text-lg leading-relaxed max-w-md">
-            CareerPilot AI compares your resume with a job description and suggests
-            what to fix, what's missing, and what to expect in the interview.
-          </p>
-          <div className="mt-8 flex items-center gap-4">
-            <Link
-              to="/register"
-              className="bg-amber text-hull font-medium px-6 py-3 rounded-md hover:bg-amber/90 transition-colors"
-            >
-              Analyze my resume →
-            </Link>
-            <span className="text-xs text-mist font-mono">No credit card. 2 minute setup.</span>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="flex justify-center"
-        >
-          <div className="bg-panel border border-line rounded-2xl p-5 sm:p-8 shadow-2xl">
-            <p className="text-xs text-mist mb-4">Illustrative sample report</p><div className="flex flex-col sm:flex-row gap-8">
-              <ScoreGauge score={82} label="ATS Score" size={180} />
-              <div className="flex flex-col justify-center gap-4 font-mono text-sm">
-                <div>
-                  <div className="text-mist text-xs">SKILL MATCH</div>
-                  <div className="text-good text-lg">88%</div>
-                </div>
-                <div>
-                  <div className="text-mist text-xs">SEMANTIC FIT</div>
-                  <div className="text-amber text-lg">76%</div>
-                </div>
-                <div>
-                  <div className="text-mist text-xs">MISSING SKILLS</div>
-                  <div className="text-danger text-lg">3</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Steps */}
-      <section className="max-w-6xl mx-auto px-6 py-16 border-t border-line">
-        <h2 className="font-display text-2xl font-semibold text-center mb-12">How it works</h2>
-        <div className="grid md:grid-cols-3 gap-8">
-          {STEPS.map((s) => (
-            <div key={s.step} className="relative">
-              <span className="font-mono text-4xl text-line font-bold">{s.step}</span>
-              <h3 className="font-display font-semibold text-fog mt-2">{s.title}</h3>
-              <p className="text-mist text-sm mt-1">{s.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="max-w-6xl mx-auto px-6 py-16 border-t border-line">
-        <h2 className="font-display text-2xl font-semibold text-center mb-12">
-          Tools for your placement preparation
-        </h2>
-        <div className="grid md:grid-cols-2 gap-6">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="bg-panel border border-line rounded-xl p-6 hover:border-amber/30 transition-colors">
-              <h3 className="font-display font-semibold text-fog mb-2">{f.title}</h3>
-              <p className="text-mist text-sm leading-relaxed">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-line text-center">
-        <h2 className="font-display text-3xl font-semibold mb-4">Ready for placement season?</h2>
-        <p className="text-mist mb-8">Upload your resume and get your first score in under 2 minutes.</p>
-        <Link
-          to="/register"
-          className="bg-amber text-hull font-medium px-8 py-3 rounded-md hover:bg-amber/90 transition-colors inline-block"
-        >
-          Get started free
-        </Link>
-      </section>
-
-      <footer className="border-t border-line py-8 text-center text-xs text-mist font-mono">
-        CareerPilot AI — built for students.
-      </footer>
+        <div className="cp-report-footer"><span>Python</span><span>React</span><span>REST APIs</span></div>
+      </div>
+      <div className="cp-floating-card cp-fc-left"><div className="cp-fc-icon"><span className="cp-arrow-icon" aria-hidden="true"/></div><div><small>Example role fit</small><strong>Full-stack developer</strong></div></div>
+      <div className="cp-floating-card cp-fc-right"><div className="cp-fc-icon cp-fc-violet">✦</div><div><small>Resume studio</small><strong>Tailored draft</strong></div></div>
     </div>
-  );
+  </div>
+}
+
+export default function Landing(){
+  const reduced=useReducedMotion();
+  return <div className="cp-landing">
+    <header className="cp-landing-nav">
+      <div className="cp-container cp-nav-inner"><Brand/><nav className="cp-nav-links"><a href="#how-it-works">How it works</a><a href="#features">Features</a></nav><div className="cp-nav-actions"><Link to="/login" className="cp-signin">Sign in</Link><Link className="cp-primary cp-nav-cta" to="/register">Get started <span className="cp-arrow-icon" aria-hidden="true"/></Link></div></div>
+    </header>
+    <main>
+      <section className="cp-container cp-hero">
+        <motion.div initial={reduced?false:{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.55}} className="cp-hero-copy">
+          <h1>Your skills.<br/>Your story.<br/><span>Next-level career.</span></h1>
+          <p>Turn your resume into a clear plan for your next job. Find your best-fit roles, tailor your resume to any job description, and show up ready.</p>
+          <div className="cp-hero-actions"><Link to="/register" className="cp-primary">Analyze my resume <span className="cp-arrow-icon" aria-hidden="true"/></Link><a className="cp-secondary" href="#how-it-works">See how it works</a></div>
+          <div className="cp-hero-format">PDF &amp; DOCX supported <span>·</span> Free to explore</div>
+        </motion.div>
+        <HeroScene/>
+      </section>
+      <section className="cp-container cp-workflow" id="how-it-works">
+        <div className="cp-section-heading"><h2>From resume to ready.</h2><p>Three simple steps to a more focused application.</p></div>
+        <div className="cp-steps">
+          {[["Upload your resume","Get a profile of your skills and potential career paths.","↑"],["Add a target job","Paste the job description or upload the document.","↗"],["Customize & apply","Review the match, refine your resume, and prepare for interviews.","✦"]].map(([title,desc,icon])=><article key={title} className="cp-step"><span className="cp-step-icon" aria-hidden="true">{icon==="↗"?<span className="cp-arrow-icon"/>:icon}</span><div><h3>{title}</h3><p>{desc}</p></div></article>)}
+        </div>
+      </section>
+      <section className="cp-container cp-feature-section" id="features">
+        <div className="cp-section-heading"><h2>Everything in your corner.</h2><p>Built for students and early-career professionals.</p></div>
+        <div className="cp-feature-grid">{features.map(f=><article className={`cp-feature cp-feature-${f.theme}`} key={f.title}><span className="cp-feature-icon" aria-hidden="true">{f.mark==="↗"?<span className="cp-arrow-icon"/>:f.mark}</span><h3>{f.title}</h3><p>{f.desc}</p></article>)}</div>
+      </section>
+      <section className="cp-container cp-bottom"><div><h2>Make your next move.</h2><p>Start with the resume you already have.</p></div><Link to="/register" className="cp-primary">Start my analysis <span className="cp-arrow-icon" aria-hidden="true"/></Link></section>
+    </main>
+    <footer className="cp-container cp-footer"><Brand/><span>Resume intelligence &amp; interview preparation</span></footer>
+  </div>
 }

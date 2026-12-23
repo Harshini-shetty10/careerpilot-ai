@@ -88,10 +88,10 @@ export default function Analyze() {
   return (
     <div className="min-h-screen bg-hull">
       <Navbar />
-      <main className="max-w-3xl mx-auto px-6 py-10">
-        <h1 className="font-display text-2xl font-semibold mb-1">Run analysis</h1>
+      <main className={`${stage==="results"?"max-w-5xl":"max-w-3xl"} mx-auto px-5 sm:px-6 py-10`}>
+        <h1 className="font-display text-2xl font-semibold mb-1">{stage==="results" ? "Your match report" : "Resume analysis"}</h1>
         <p className="text-mist text-sm mb-8">
-          Step {STAGES.indexOf(stage) + 1} of {STAGES.length}
+          {stage==="results" ? (result?.job_title || "Resume-to-job analysis") : `Step ${STAGES.indexOf(stage)+1} of ${STAGES.length}`}
         </p>
 
         {error && (
@@ -155,7 +155,7 @@ export default function Analyze() {
         </>)}
 
         {stage === "results" && !result && loading && <p className="text-mist">Opening saved analysis…</p>}
-        {stage === "results" && result && <><ResultsView result={result} /><div className="mt-6"><CareerAdvice analysisId={result.id}/></div><div className="flex flex-wrap gap-3 mt-6"><Link to="/interview" className="bg-amber text-hull rounded-md px-4 py-2">Practice interview questions</Link><button onClick={() => {setSearchParams({}); setStage("upload"); setResumeFile(null); setProfile(null); setProfileError(""); setJdFile(null); setJdText(""); setResult(null); setError("");}} className="border border-line rounded-md px-4 py-2">New analysis</button></div></>}
+        {stage === "results" && result && <><nav aria-label="Report sections" className="cp-report-jump mb-6"><a href="#ats-report">ATS score</a><a href="#keyword-review">JD keywords</a><a href="#resume-studio">Resume studio</a><a href="#career-roles">Career fit</a></nav><ResultsView result={result} /><div className="mt-6"><CareerAdvice analysisId={result.id}/></div><div className="flex flex-wrap gap-3 mt-6"><Link to="/interview" className="bg-amber text-hull rounded-md px-4 py-2">Practice interview questions</Link><button onClick={() => {setSearchParams({}); setStage("upload"); setResumeFile(null); setProfile(null); setProfileError(""); setJdFile(null); setJdText(""); setResult(null); setError("");}} className="border border-line rounded-md px-4 py-2">New analysis</button></div></>}
       </main>
     </div>
   );
@@ -163,10 +163,10 @@ export default function Analyze() {
 
 function ResultsView({ result }) {
   return (
-    <div className="space-y-6">
+    <div id="ats-report" className="space-y-6 scroll-mt-28">
       <div className="bg-panel border border-line rounded-xl p-8 flex flex-col md:flex-row gap-8 items-center">
         <ScoreGauge score={result.overall_score} label="Overall ATS Score" size={180} />
-        <div className="grid grid-cols-2 gap-4 flex-1 font-mono text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 w-full font-mono text-sm">
           <ScoreRow label="Skill match" value={result.skill_match_score} />
           <ScoreRow label="Keyword match" value={result.keyword_match_score} />
           <ScoreRow label="Semantic fit" value={result.semantic_similarity_score} />

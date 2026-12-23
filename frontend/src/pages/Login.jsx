@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Brand from "../components/Brand";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -25,14 +26,11 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-hull flex items-center justify-center px-6">
-      <div className="w-full max-w-sm">
-        <Link to="/" className="flex items-center gap-2 justify-center mb-8">
-          <span className="w-2 h-2 rounded-full bg-amber shadow-[0_0_8px_2px_rgba(255,176,32,0.6)]" />
-          <span className="font-display font-semibold text-fog">CareerPilot AI</span>
-        </Link>
-        <div className="bg-panel border border-line rounded-xl p-8">
-          <h1 className="font-display text-xl font-semibold mb-1">Welcome back</h1>
+    <div className="cp-auth min-h-screen flex items-center justify-center px-5 py-12">
+      <div className="cp-auth-content w-full max-w-md">
+        <div className="flex justify-center mb-7"><Brand/></div>
+        <div className="cp-auth-card bg-panel border border-line rounded-xl p-7 sm:p-9">
+          <h1 className="font-display text-2xl font-semibold mb-2">Welcome back</h1>
           <p className="text-mist text-sm mb-6">Sign in to continue your placement prep.</p>
 
           {error && (
